@@ -1,0 +1,66 @@
+#!/bin/bash
+
+# OMNICLAW & OPENCLAW DASHBOARD SWITCHER
+# Usage: ./switch
+
+echo "=========================================="
+echo "  OMNICLAW DASHBOARD SWITCHER"
+echo "=========================================="
+echo ""
+echo "Current Status:"
+docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" 2>/dev/null | grep -E "omniclaw|openclaw" || echo "No services running"
+echo ""
+echo "Available Options:"
+echo "  1. 🔵 Omniclaw Dashboard (enhanced)"
+echo "  2. 🟢 OpenClaw Dashboard (original)"
+echo "  3. 🟡 Both Dashboards"
+echo "  4. 🔴 Stop All"
+echo "  5. 📊 View Logs"
+echo "  6. 🚪 Exit"
+echo ""
+
+read -p "Select option (1-6): " choice
+
+case $choice in
+    1)
+        echo "Starting Omniclaw Dashboard..."
+        docker compose up -d postgres redis qdrant backend frontend
+        echo ""
+        echo "✅ Omniclaw is running at: http://localhost:3000"
+        echo "   API: http://localhost:8000"
+        ;;
+    2)
+        echo "Starting OpenClaw Dashboard..."
+        docker compose up -d openclaw
+        echo ""
+        echo "✅ OpenClaw is running at: http://localhost:8080"
+        echo "   Gateway: http://localhost:18789"
+        ;;
+    3)
+        echo "Starting Both Dashboards..."
+        docker compose up -d
+        echo ""
+        echo "✅ Omniclaw:   http://localhost:3000"
+        echo "✅ OpenClaw:   http://localhost:8080"
+        ;;
+    4)
+        echo "Stopping all services..."
+        docker compose down
+        echo "✅ All services stopped"
+        ;;
+    5)
+        echo "Showing logs..."
+        docker compose logs -f --tail=50
+        ;;
+    6)
+        echo "Exiting..."
+        exit 0
+        ;;
+    *)
+        echo "Invalid option"
+        exit 1
+        ;;
+esac
+
+echo ""
+echo "=========================================="
